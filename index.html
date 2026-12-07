@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CUME</title>
+<meta name="theme-color" content="#7e22ce">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CUME">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{--bg:#111827;--card:#1f2937;--input:#2d3748;--orange:#f97316;--purple:#a78bfa;
+    --text:#f9fafb;--muted:#9ca3af;--red:#ef4444;--green:#22c55e}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:linear-gradient(90deg,#7e22ce,#f97316);text-align:center;
+    padding:calc(env(safe-area-inset-top) + 22px) 16px 18px}
+  header h1{margin:0;font-size:2rem;font-weight:900;letter-spacing:.08em}
+  header p{margin:6px 0 0;font-weight:700;letter-spacing:.06em;opacity:.9;font-size:.85rem}
+  nav{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;gap:8px;overflow-x:auto;
+    padding:10px 12px;border-bottom:1px solid #374151;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:22px;background:var(--input);
+    color:var(--text);border:1px solid #4b5563;font:800 .95rem inherit;font-family:inherit;cursor:pointer}
+  nav button.on{background:var(--orange);border-color:var(--orange)}
+  main{max-width:520px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+  .tab{display:none}.tab.on{display:block}
+  .card{background:var(--card);border-left:5px solid var(--orange);border-radius:14px;
+    padding:18px 18px 20px;margin-bottom:18px;line-height:1.5}
+  label,.title{display:block;color:var(--purple);font-weight:800;text-transform:uppercase;
+    letter-spacing:.04em;font-size:.95rem;margin:0 0 10px}
+  .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+  .head .title{margin:0}
+  .pts{background:var(--orange);color:#fff;font-weight:900;border-radius:8px;padding:5px 12px;white-space:nowrap}
+  .pts.red{background:var(--red)}
+  input[type=text],input[type=date],input[type=number],select{width:100%;background:var(--input);color:var(--text);border:0;border-radius:10px;
+    font-size:1.1rem;padding:12px 14px;font-family:inherit;outline:none;min-height:48px;margin-bottom:12px}
+  input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{box-shadow:0 0 0 2px var(--orange)}
+  input::placeholder{color:var(--muted)}
+  .chk{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 0;font-weight:400;
+    text-transform:none;letter-spacing:0;color:var(--text);font-size:1rem;margin:0}
+  .chk input{width:24px;height:24px;flex:0 0 auto;margin:2px 0 0;accent-color:var(--orange)}
+  ul{margin:0;padding-left:20px}
+  li{margin-bottom:8px}
+  .note{font-size:.85rem;color:var(--muted);margin-top:10px}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #374151}
+  .row:last-child{border:0}
+  .row b{color:var(--orange);text-align:right}
+  .ok{color:var(--green);font-weight:800}.ko{color:var(--red);font-weight:800}
+  details{border-top:1px solid #374151;padding:2px 0}
+  details:first-of-type{border-top:0}
+  summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:800;color:var(--text);list-style:none;gap:8px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:'▸';color:var(--orange)}
+  details[open] summary::before{content:'▾'}
+  details>ul,details>div{margin:0 0 12px}
+  .cat{color:var(--purple);font-weight:800;text-transform:uppercase;font-size:.9rem;margin:18px 0 6px;letter-spacing:.04em}
+  .en{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #374151}
+  .en i{font-style:normal;color:var(--orange);font-weight:900;min-width:30px}
+  .nuevo{background:var(--green);color:#111827;border-radius:6px;font-size:.7rem;font-weight:900;padding:2px 6px;margin-left:6px;white-space:nowrap}
+  .campo{padding:8px 0;border-bottom:1px solid #374151}
+  .campo b{color:var(--purple)}
+  #upd{position:fixed;top:0;left:0;right:0;z-index:6;background:var(--orange);color:#fff;font-weight:800;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  #upd[hidden]{display:none}
+  #upd button{background:#fff;color:#7e22ce;border:0;border-radius:8px;padding:8px 14px;min-height:44px;font-weight:900;font-family:inherit}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="upd" hidden role="status"><span id="updt">Hay una versión nueva</span><button id="updb" type="button">Actualizar</button></div>
+<header><h1>CUME</h1><p>RD 957/2026 · v<span id="ver"></span></p></header>
+<nav id="nav" aria-label="Secciones">
+  <button type="button" data-t="inicio" class="on">Inicio</button>
+  <button type="button" data-t="req">Requisitos</button>
+  <button type="button" data-t="cobro">Cobro</button>
+  <button type="button" data-t="dur">Duración</button>
+  <button type="button" data-t="tram">Trámite</button>
+  <button type="button" data-t="enf">Enfermedades</button>
+  <button type="button" data-t="med">Médico</button>
+  <button type="button" data-t="ley">Ley</button>
+</nav>
+<main>
+
+<!-- INICIO -->
+<div class="tab on" id="t-inicio">
+  <section class="card">
+    <div class="head"><span class="title">Entrada en vigor</span><span class="pts" id="dias">—</span></div>
+    <div>Real Decreto 957/2026, de 4 de noviembre. BOE núm. 276 del 5/11/2026. Se aplica desde el <b>5/1/2027</b>, dos meses después de su publicación.</div>
+    <div class="note">El RDL 31/2026, de 20 de octubre (BOE del 21/10/2026, convalidado por el Congreso), ya modificó antes la prestación en la ley y en el Estatuto de los Trabajadores, con efectos desde el <b>23/10/2026</b>. Mira la pestaña «Ley».</div>
+  </section>
+  <section class="card">
+    <span class="title">Qué es la CUME</span>
+    <div>Prestación económica por cuidado de menores afectados por cáncer u otra enfermedad grave. Compensa la pérdida de ingresos de quien reduce su jornada para cuidar de forma directa, continua y permanente al menor durante el ingreso hospitalario o el tratamiento continuado.</div>
+    <div class="note">Base legal: arts. 190 a 192 de la Ley General de la Seguridad Social. El nuevo reglamento deroga el RD 1148/2011 y la Orden TMS/103/2019.</div>
+  </section>
+  <section class="card">
+    <span class="title">Novedades</span>
+    <ul>
+      <li><b>Situación asimilada al ingreso:</b> hospitalización a domicilio, tratamientos ambulatorios o continuados y cuidados domiciliarios complejos.</li>
+      <li><b>Escolarización compatible</b> mientras subsista la necesidad de cuidado, y también las prácticas formativas.</li>
+      <li><b>Curatela representativa</b> como situación protegida.</li>
+      <li><b>Separación, divorcio o extinción de la pareja de hecho:</b> reglas claras de convivencia y alternancia.</li>
+      <li><b>Cobro por ambos progenitores</b> de forma alternativa o simultánea.</li>
+      <li><b>Declaración médica</b> de atención primaria o especializada, indistintamente.</li>
+      <li><b>Plazos más largos:</b> 4 meses, luego 6 y luego 8.</li>
+      <li><b>Más allá de los 26 años</b> con un 65 % de discapacidad o más, o grado III de dependencia.</li>
+      <li><b>Jornada parcial:</b> desaparece el límite del 25 % o menos.</li>
+      <li><b>Autónomos:</b> las bases provisionales pasan a ser definitivas.</li>
+      <li><b>Informe de la Inspección Médica</b> cada 2 años, tras los primeros 24 meses.</li>
+      <li><b>Guía técnica</b> de valoración en 6 meses desde la entrada en vigor.</li>
+      <li><b>Lista de enfermedades:</b> se añaden el autismo con nivel 3 de apoyo y el síndrome Poirier-Bienvenu.</li>
+      <li><b>Modelo de declaración médica</b> nuevo, integrado en el real decreto (anexo II).</li>
+    </ul>
+  </section>
+  <section class="card">
+    <span class="title">Ámbito</span>
+    <div>Todos los regímenes de la Seguridad Social. <b>No se aplica</b> a los funcionarios del EBEP, que se rigen por el art. 49.e) de su estatuto.</div>
+    <div class="note">En Ceuta y Melilla, las referencias al Servicio Público de Salud se entienden hechas al Instituto Nacional de Gestión Sanitaria.</div>
+  </section>
+  <section class="card">
+    <span class="title">Prestaciones ya en curso</span>
+    <ul>
+      <li>Desde el 5/1/2027 se rigen por el nuevo real decreto, sin repetir lo ya tramitado.</li>
+      <li>Si algo del nuevo texto les favorece, se aplica con preferencia.</li>
+      <li>El informe de la Inspección se les exige a los 2 años de la última prórroga reconocida.</li>
+      <li>Solicitudes nuevas: sirve un ingreso o situación asimilada anterior al 5/1/2027 si no ha habido alta médica desde el diagnóstico. La fecha del diagnóstico no limita por sí sola el acceso.</li>
+      <li>La numeración de enfermedades del RD 1148/2011 pasa a la del nuevo anexo I sin cambiar la patología.</li>
+    </ul>
+  </section>
+  <section class="card"><div class="note" style="margin:0">Resumen orientativo del texto del BOE-A-2026-23176. Para un caso concreto, consulta con la Seguridad Social o la mutua.</div></section>
+</div>
+
+<!-- REQUISITOS -->
+<div class="tab" id="t-req">
+  <section class="card">
+    <span class="title">¿Cumplo lo básico?</span>
+    <label class="chk"><input type="checkbox" class="ck"><span>El menor tiene una enfermedad del anexo I.</span></label>
+    <label class="chk"><input type="checkbox" class="ck"><span>Hay ingreso hospitalario o situación asimilada.</span></label>
+    <label class="chk"><input type="checkbox" class="ck"><span>Tengo declaración médica del anexo II de la sanidad pública.</span></label>
+    <label class="chk"><input type="checkbox" class="ck"><span>Reduzco mi jornada al menos un 50 %.</span></label>
+    <label class="chk"><input type="checkbox" class="ck"><span>Trabajan ambos progenitores, o la familia es monoparental.</span></label>
+    <label class="chk"><input type="checkbox" class="ck"><span>Estoy afiliado y en alta.</span></label>
+    <label class="chk"><input type="checkbox" class="ck"><span>Tengo la cotización mínima que me toca.</span></label>
+    <label class="chk"><input type="checkbox" class="ck"><span>Estoy al corriente de pago (si soy autónomo).</span></label>
+    <div class="head" style="margin-top:12px"><span class="title">Marcados</span><span class="pts" id="ckn">0 de 8</span></div>
+    <div class="note">Orientativo. Si eres de una familia separada o víctima de violencia de género, las condiciones sobre el trabajo del otro progenitor cambian (ver apartado 5).</div>
+  </section>
+  <section class="card">
+    <span class="title">Requisitos completos</span>
+    <details><summary>1. El menor (persona causante)</summary><ul>
+      <li>Cáncer u otra enfermedad del <b>anexo I</b>, que exija ingreso hospitalario o situación asimilada (arts. 3 y 5).</li>
+      <li>Menor a cargo de quien pide. Se cobra hasta los 23 años; hasta los 26 con un 65 % de discapacidad o más.</li>
+      <li>Más allá de los 26: 65 % de discapacidad o más, o grado III de dependencia, con convivencia y cuidados acreditados. Una estancia de respiro o de corta duración en un recurso residencial no corta la convivencia si el cuidado sigue siendo efectivo.</li>
+    </ul></details>
+    <details><summary>2. Quién puede pedirla</summary><ul>
+      <li>Progenitores, guardadores con fines de adopción y acogedores permanentes.</li>
+      <li>Instituciones extranjeras equiparables a adopción, guarda con fines de adopción o acogimiento permanente. Otras modalidades de acogimiento no valen.</li>
+      <li>Tutor familiar que no pueda adoptar al menor.</li>
+      <li>Curador con facultades de representación plenas y generales, incluidas atención y cuidado.</li>
+      <li>Cónyuge o pareja de hecho del menor que, ya con 18 años, se casa o forma pareja (con reducción de jornada, alta y cotización).</li>
+    </ul></details>
+    <details><summary>3. Situación protegida</summary><ul>
+      <li>Reducción de jornada por cuidado del menor (art. 37.6, párrafo tercero, del Estatuto de los Trabajadores).</li>
+      <li>Trabajan ambos progenitores, o uno solo si la familia es monoparental.</li>
+      <li>Autónomos: cese parcial de actividad.</li>
+      <li>Si hay recaída de la misma enfermedad, se puede reconocer de nuevo con una nueva declaración médica.</li>
+    </ul></details>
+    <details><summary>4. Reducción de jornada</summary><ul>
+      <li>Al menos el <b>50 %</b>, sobre un trabajador a tiempo completo comparable de la misma empresa y centro. Autónomos: sobre 40 h semanales.</li>
+      <li>No se cuentan otras reducciones, como la guarda legal.</li>
+      <li>El Estatuto de los Trabajadores dice «al menos la mitad» y <b>no pone máximo</b>. Por convenio colectivo se puede acumular la reducción en jornadas completas.</li>
+      <li>Jornada parcial: también al menos un 50 %, y ya no se excluye a quien trabaja el 25 % o menos.</li>
+    </ul></details>
+    <details><summary>5. Afiliación y alta</summary><ul>
+      <li>Afiliado y en alta en algún régimen de la Seguridad Social.</li>
+      <li>Con dos progenitores, ambos en alta, o uno solo si el otro está obligatoriamente en la mutualidad de su colegio profesional.</li>
+      <li>Se da por cumplido el alta del progenitor que no cobra si cobra una pensión contributiva de incapacidad permanente absoluta o gran incapacidad, o tiene convenio especial por trabajar en un país sin convenio con España.</li>
+      <li>Separación, divorcio, nulidad, extinción de la pareja de hecho o violencia de género: se reconoce a quien convive con el menor aunque el otro no trabaje. La convivencia se prueba con empadronamiento u otro medio.</li>
+    </ul></details>
+    <details><summary>6. Cotización mínima</summary><ul>
+      <li><b>Menos de 21 años:</b> ninguna.</li>
+      <li><b>21 a 25 años:</b> 90 días en los 7 años anteriores, o 180 días en toda la vida laboral.</li>
+      <li><b>26 años o más:</b> 180 días en los 7 años anteriores, o 360 días en toda la vida laboral.</li>
+      <li>Se mira en la fecha de inicio de la reducción de jornada. La ley pide los mismos requisitos que para nacimiento y cuidado de menor (art. 191.1).</li>
+      <li>En contratos temporales de 5 días o menos, cada día trabajado cuenta como 1,4 días de cotización (art. 249 bis LGSS), salvo en tiempo parcial, relevo a tiempo parcial y fijos discontinuos.</li>
+      <li>Quien ingresa sus propias cuotas, como los autónomos, debe estar <b>al corriente</b>. Si no, se le invita a pagar.</li>
+    </ul></details>
+    <details><summary>7. Situaciones especiales</summary><ul>
+      <li><b>Pluriactividad:</b> se cobra en cada régimen donde se cumplan los requisitos. Si solo se cumplen en uno, una sola prestación con las cotizaciones de ese régimen. Si en ninguno, se suman las cotizaciones sin superponerlas y se reconoce en el régimen con más días cotizados.</li>
+      <li><b>Pluriempleo:</b> se reconoce en proporción a la reducción del total de la jornada de todos los empleos.</li>
+      <li><b>Empleados de hogar:</b> la reducción la acredita una declaración del empleador.</li>
+    </ul></details>
+  </section>
+  <section class="card">
+    <span class="title">Calculadora de cotización</span>
+    <label for="c-e">Edad al iniciar la reducción</label>
+    <input id="c-e" type="number" inputmode="numeric" placeholder="Años">
+    <label for="c-a">Días cotizados en los últimos 7 años</label>
+    <input id="c-a" type="number" inputmode="numeric" placeholder="0">
+    <label for="c-b">Días cotizados en toda la vida laboral</label>
+    <input id="c-b" type="number" inputmode="numeric" placeholder="0">
+    <div id="c-r"></div>
+  </section>
+</div>
+
+<!-- COBRO -->
+<div class="tab" id="t-cobro">
+  <section class="card">
+    <span class="title">Cuánto se cobra</span>
+    <ul>
+      <li>Un <b>subsidio del 100 %</b> de la base reguladora de la incapacidad temporal por contingencias profesionales, o por comunes si no se optó por cubrir las profesionales. Se devenga por días.</li>
+      <li><b>Base reguladora diaria</b> (art. 171.2 LGSS) = base de cotización por contingencias profesionales del mes anterior al mes previo al inicio de la reducción, sin horas extra, ÷ 30 (si cobras mensual y estuviste de alta todo el mes), <b>más</b> las horas extra del año anterior al mes previo ÷ 365.</li>
+      <li>Se aplica el porcentaje de reducción de jornada que tengas.</li>
+      <li>Si no tienes cubierta la incapacidad temporal, la base es la de cotización por contingencias comunes.</li>
+      <li>Cobro <b>simultáneo</b> de los dos progenitores: cada uno el <b>50 %</b> de su base, con independencia de su porcentaje de reducción.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <span class="title">Calculadora aproximada</span>
+    <label for="i-b">Base por contingencias profesionales, sin horas extra (€ al mes)</label>
+    <input id="i-b" type="text" inputmode="decimal" placeholder="0,00">
+    <label for="i-h">Horas extra del año anterior (€ al año, opcional)</label>
+    <input id="i-h" type="text" inputmode="decimal" placeholder="0,00">
+    <label for="i-p">Reducción de jornada (%)</label>
+    <input id="i-p" type="text" inputmode="decimal" placeholder="50">
+    <label class="chk"><input type="checkbox" id="i-s"><span>Cobran los dos progenitores a la vez.</span></label>
+    <div id="i-r" style="margin-top:8px"></div>
+    <div class="note">Orientativo: base ÷ 30 + horas extra ÷ 365, por 30 días. La base real la fija la entidad.</div>
+  </section>
+  <section class="card">
+    <span class="title">Quién paga</span>
+    <ul>
+      <li>Paga la <b>Seguridad Social, no la empresa</b>. La empresa solo certifica la reducción de jornada y las bases de cotización.</li>
+      <li>Gestiona y paga la entidad gestora o la mutua con la que tengas cubiertas las <b>contingencias profesionales</b>.</li>
+      <li>Si no las tienes cubiertas, la que cubra tu incapacidad temporal por contingencias comunes.</li>
+      <li>Si en tu régimen no optaste por cubrir la incapacidad temporal, la entidad gestora (INSS).</li>
+      <li>Pago <b>mensual vencido</b>. En jornada parcial el devengo es por días naturales.</li>
+      <li>Competente es la entidad que lo sea en la fecha de inicio de los efectos económicos.</li>
+    </ul>
+    <div class="cat">Si cambia la mutua</div>
+    <ul>
+      <li>La anterior sigue pagando hasta el vencimiento del documento de asociación o adhesión.</li>
+      <li>Si en esa fecha cambia la entidad, la nueva paga durante 12 meses y los sucesivos, mientras mantenga la cobertura.</li>
+      <li>La anterior debe pasarle los datos necesarios, sin consentimiento previo del beneficiario, con deber de confidencialidad y protección de datos.</li>
+      <li>La Tesorería General facilita a las entidades los datos por vía telemática.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <span class="title">Tus cotizaciones durante la reducción</span>
+    <ul>
+      <li>Se computan al <b>100 %</b> de lo que habrían sido sin reducir la jornada (art. 237.3 LGSS).</li>
+      <li>Cuentan para jubilación, incapacidad permanente, muerte y supervivencia, nacimiento y cuidado de menor, riesgo durante el embarazo y la lactancia, e incapacidad temporal.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <span class="title">Base reguladora</span>
+    <details><summary>Jornada parcial</summary><div>Se suman las bases de cotización de la empresa de los tres meses anteriores al mes previo al inicio de la reducción y se dividen entre los días naturales de ese periodo. Con menos antigüedad, entre los días del periodo que haya. Después se aplica el porcentaje de reducción.</div></details>
+    <details><summary>Antigüedad reciente en la empresa</summary><div>Según las reglas de la incapacidad temporal (art. 171.3 LGSS): si entraste en la empresa el mes anterior al del hecho causante, se toma la base de ese mes entre sus días. Si entraste el mismo mes, se toma la base de los días desde el alta hasta el día anterior a la baja.</div></details>
+    <details><summary>Pluriempleo</summary><div>Se tienen en cuenta las bases de cada empresa o actividad, con el tope máximo de cotización.</div></details>
+    <details><summary>Actualización: cuenta ajena</summary><div>Puede actualizarse cuando varíen las bases de cotización por causas legales, con efectos desde la fecha de solicitud de la persona interesada.</div></details>
+    <details><summary>Actualización: autónomos</summary><div>Las bases provisionales tenidas en cuenta durante el cobro se consideran definitivas y no se regularizan cada año. Pueden actualizarse a solicitud, con efectos desde el día 1 del mes siguiente a la solicitud. La ley (art. 309 LGSS) lo recoge desde el <b>1/1/2027</b>: mientras cobras la prestación y sigues de alta, la base mensual aplicada es definitiva y no se regulariza.</div></details>
+  </section>
+  <section class="card">
+    <span class="title">Dos progenitores</span>
+    <details><summary>Quién cobra</summary><ul>
+      <li>Cuando ambos cumplen, se reconoce a uno o a los dos, de forma <b>alternativa o simultánea</b>.</li>
+      <li>En cobro simultáneo, cada uno debe cumplir todos los requisitos, incluida su reducción de jornada.</li>
+    </ul></details>
+    <details><summary>Alternancia</summary><ul>
+      <li>Por acuerdo entre ambos, en periodos de <b>15 días como mínimo</b>.</li>
+      <li>Mientras uno cobra, el derecho del otro queda en suspenso.</li>
+      <li>En separación, divorcio, nulidad o extinción de la pareja de hecho con convivencia compartida, se alterna según el régimen de convivencia, acreditable por cualquier medio.</li>
+      <li>El pago se hace a cada uno por su periodo.</li>
+    </ul></details>
+    <details><summary>Separados, divorciados o violencia de género</summary><div>El derecho se reconoce a quien conviva con el menor aunque el otro no trabaje, si se cumple el resto de requisitos. Convivencia por empadronamiento o cualquier medio de prueba válido.</div></details>
+    <details><summary>Más de un menor enfermo</summary><div>Pueden cobrar ambos progenitores si cada uno cumple por separado y la reducción de cada uno es para cuidar a menores distintos. Si están separados, además cada uno debe convivir (en exclusiva o de forma compartida) con un menor distinto, la prestación de cada uno se vincula solo a ese menor y no hay alternancia.</div></details>
+  </section>
+</div>
+
+<!-- DURACIÓN -->
+<div class="tab" id="t-dur">
+  <section class="card">
+    <span class="title">Calculadora de prórrogas</span>
+    <label for="ini">Inicio de la prestación</label>
+    <input id="ini" type="date">
+    <div id="res"></div>
+    <div class="note">Si la declaración médica fija una necesidad más corta, la prestación se reconoce solo por ese periodo.</div>
+  </section>
+  <section class="card">
+    <span class="title">Periodos y prórrogas</span>
+    <ul>
+      <li>El derecho nace el mismo día de la reducción de jornada si pides la prestación en <b>3 meses</b>. Después, los efectos económicos retroceden como máximo 3 meses.</li>
+      <li>Periodo inicial de <b>4 meses</b>, primera prórroga de <b>6</b> y las siguientes de <b>8</b>, mientras subsista la necesidad de cuidado, acreditada con declaración médica.</li>
+      <li>La prórroga se pide dentro de los 3 meses anteriores al fin del periodo o al terminar.</li>
+    </ul>
+    <div class="cat">Informe de la Inspección Médica</div>
+    <ul>
+      <li>Pasados los primeros <b>24 meses</b>, y luego cada 2 años, la prórroga lleva un informe vinculante de la Inspección Médica del Servicio Público de Salud.</li>
+      <li>Debe emitirse en <b>30 días</b> desde que lo pides.</li>
+      <li>Si no se emite, la prestación se considera prorrogada y se sigue pagando de forma provisional hasta que se remita a la entidad.</li>
+      <li>Si durante los 8 meses de prórroga provisional sigue sin emitirse, la prestación se extingue al agotarse, salvo que pidas nueva prórroga con el informe del facultativo.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <span class="title">Hasta qué edad</span>
+    <label for="e-s">Situación del menor</label>
+    <select id="e-s">
+      <option value="0">Elige una</option>
+      <option value="1">Sin discapacidad ni dependencia</option>
+      <option value="2">Discapacidad del 65 % o más antes de los 23</option>
+      <option value="3">65 % o más, o grado III, y conviven</option>
+    </select>
+    <div id="e-r"></div>
+    <ul style="margin-top:10px">
+      <li>Hasta los 23 si la enfermedad se diagnosticó antes de los 18 y persiste el tratamiento y cuidado. Alcanzados los 18, se puede reconocer hasta los 23 con los requisitos del real decreto salvo la edad.</li>
+      <li>Más allá de los 26 es excepcional y exige convivencia y cuidados acreditados.</li>
+      <li>Si perdiste la prestación por la edad, la Ley 4/2026 permite pedir la revisión si se mantienen la discapacidad grave o gran dependencia y la convivencia con el cuidador.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <span class="title">Suspensión</span>
+    <ul>
+      <li>Se suspende en incapacidad temporal, nacimiento y cuidado de menor, riesgo durante el embarazo o la lactancia y cualquier otra causa de suspensión de la relación laboral.</li>
+      <li>Si un progenitor no puede atender al menor por incapacidad temporal o por nacimiento y cuidado de menor, se reconoce <b>una nueva prestación</b> al otro, previa solicitud, si cumple los requisitos.</li>
+      <li>En la alternancia, el cobro queda en suspenso para quien no le toca.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <span class="title">Extinción</span>
+    <ul>
+      <li>Vuelta plena al trabajo o fin de la reducción de jornada, sea cual sea la causa.</li>
+      <li>El menor mejora o recibe el alta médica por curación.</li>
+      <li>Trabajar en algo distinto de lo que justificó la reducción (salvo pluriempleo o pluriactividad).</li>
+      <li>El menor hace una actividad que lo incluye en la Seguridad Social (alta o asimilada), salvo prácticas formativas.</li>
+      <li>Cese laboral de cualquiera de los progenitores, guardadores o acogedores, o del cónyuge o pareja del menor. Se puede reconocer una nueva si se vuelven a cumplir los requisitos. En separación, divorcio o violencia de género solo se extingue si cesa quien convive con el menor.</li>
+      <li>Dejan de darse los requisitos de edad del art. 13. Más allá de los 26, también si el menor deja de acreditar el 65 % de discapacidad o el grado III de dependencia (art. 192.2 LGSS).</li>
+      <li>Cesa la necesidad de cuidado, previo informe del facultativo de atención primaria o especializada del servicio público de salud.</li>
+      <li>Fallece el menor o el beneficiario.</li>
+      <li>El menor se casa o forma pareja de hecho (se extingue para quien cobraba, aunque puede reconocerse al cónyuge o pareja si cumple).</li>
+    </ul>
+  </section>
+  <section class="card">
+    <span class="title">Control del cumplimiento</span>
+    <ul>
+      <li>Debes comunicar a la entidad cualquier cambio que afecte al derecho en <b>30 días</b>.</li>
+      <li>La entidad puede comprobar en cualquier momento los demás requisitos. Si ve un posible incumplimiento, te da <b>10 días</b> de audiencia y resuelve en <b>30 días</b>.</li>
+      <li>Si el informe de la Inspección no acredita la necesidad de cuidado, se abre expediente de extinción: audiencia de 10 días, traslado de tus alegaciones a la Inspección para que reitere o modifique su informe, y resolución en 30 días.</li>
+      <li>Si la Inspección cambia los fundamentos pero mantiene su parecer desfavorable, tienes nuevo trámite de audiencia.</li>
+      <li>Contra la resolución cabe reclamación administrativa previa (art. 71 de la Ley 36/2011).</li>
+      <li>El Ministerio hará en 6 meses una <b>guía técnica</b> orientativa para valorar la necesidad de cuidado.</li>
+    </ul>
+  </section>
+</div>
+
+<!-- TRÁMITE -->
+<div class="tab" id="t-tram">
+  <section class="card">
+    <span class="title">Plazos</span>
+    <div class="row"><span>Pedirla tras la reducción</span><b>3 meses</b></div>
+    <div class="row"><span>Retroactividad máxima si te pasas</span><b>3 meses</b></div>
+    <div class="row"><span>Resolución de la entidad</span><b>30 días</b></div>
+    <div class="row"><span>Sin respuesta</span><b>Desestimada</b></div>
+    <div class="row"><span>Pedir la prórroga</span><b>Hasta 3 meses antes</b></div>
+    <div class="row"><span>Informe de la Inspección</span><b>30 días</b></div>
+    <div class="row"><span>Audiencia</span><b>10 días</b></div>
+    <div class="row"><span>Comunicar cambios</span><b>30 días</b></div>
+    <div class="row"><span>Alternancia mínima</span><b>15 días</b></div>
+  </section>
+  <section class="card">
+    <span class="title">Dónde y cómo</span>
+    <ul>
+      <li>Solicitud a la dirección provincial de la entidad gestora de tu domicilio, o a tu mutua.</li>
+      <li>Modelos aprobados por la entidad o mutua, disponibles en sus oficinas y en el portal de la Seguridad Social.</li>
+      <li>Solicitudes y prórrogas, con su documentación, <b>por vía electrónica o presencial</b>.</li>
+      <li>Si falta algo, te piden que lo subsanes (art. 68 de la Ley 39/2015).</li>
+      <li>Resolución expresa en 30 días. Si no llega, se entiende <b>desestimada</b>.</li>
+      <li>Recurso en la forma del art. 71 de la Ley 36/2011, tanto contra la resolución expresa como contra la presunta.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <span class="title">Frente a la empresa</span>
+    <ul>
+      <li>Tú eliges el horario de la reducción, dentro de tu jornada ordinaria.</li>
+      <li>Avisa a la empresa con <b>15 días</b> de antelación, o los que marque el convenio, con la fecha de inicio y de fin.</li>
+      <li>Si no os ponéis de acuerdo, decide un juez de lo social por el procedimiento del art. 139 de la Ley 36/2011.</li>
+      <li>El convenio puede permitir acumular la reducción en jornadas completas.</li>
+      <li>El despido de quien ha pedido o disfruta la reducción es <b>nulo</b>, salvo que se declare procedente por motivos ajenos.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <span class="title">Documentos</span>
+    <details open><summary>Siempre</summary><ul>
+      <li>Certificado de la empresa con la fecha de inicio de la reducción y el porcentaje.</li>
+      <li>Declaración médica del anexo II (primaria o especializada, y la privada si el menor fue atendido allí).</li>
+      <li>Libro de familia, certificación individual o inscripción en el Registro Civil; o resolución de adopción, decisión de guarda con fines de adopción o acogimiento, o resolución de tutela.</li>
+      <li>Certificado de la empresa con la base de cotización del mes anterior al mes previo al inicio de la reducción, y las cantidades no periódicas del año anterior.</li>
+      <li>Constancia expresa de la cotización por horas extra del año anterior.</li>
+    </ul></details>
+    <details><summary>Si eres autónomo</summary><ul>
+      <li>Declaración del porcentaje de reducción de tu actividad sobre 40 horas semanales.</li>
+      <li>Declaración de la situación de la actividad de la parte de jornada que reduces.</li>
+    </ul></details>
+    <details><summary>Jornada parcial y hogar</summary><ul>
+      <li>Jornada parcial: bases de cotización de los tres meses anteriores al mes previo a la reducción.</li>
+      <li>Empleados de hogar: declaración del empleador con la reducción efectiva.</li>
+    </ul></details>
+    <details><summary>Según tu caso</summary><ul>
+      <li>Pareja de hecho: inscripción en el registro de la comunidad o ayuntamiento, o documento público. No se exige si tienen hijos comunes.</li>
+      <li>Nulidad, separación, divorcio o extinción de la pareja de hecho: resolución judicial o documento público.</li>
+      <li>Curatela: resolución judicial firme que designe al curador y fije funciones, límites y apoyos.</li>
+      <li>Convivencia: empadronamiento u otra prueba (separación, divorcio, violencia de género).</li>
+      <li>Alternancia: acuerdo de ambos progenitores, por periodos de 15 días como mínimo.</li>
+      <li>Cobro simultáneo: indicarlo en la solicitud, con los datos de ambos.</li>
+      <li>Otro progenitor con pensión de incapacidad permanente absoluta o gran incapacidad: documento que lo acredite.</li>
+    </ul></details>
+  </section>
+</div>
+
+<!-- ENFERMEDADES -->
+<div class="tab" id="t-enf">
+  <section class="card">
+    <span class="title">Anexo I: enfermedades graves</span>
+    <label for="q">Buscar</label>
+    <input id="q" type="text" placeholder="Ej.: diabetes, epilepsia, trasplante" autocomplete="off">
+    <div class="note" id="qn"></div>
+    <div class="note">Las marcadas «otra» exigen indicación expresa del facultativo y cuidados permanentes en ingreso hospitalario u hospitalización a domicilio. El Ministerio puede ampliar la lista por orden ministerial.</div>
+  </section>
+  <section class="card" id="lista"></section>
+</div>
+
+<!-- MÉDICO -->
+<div class="tab" id="t-med">
+  <section class="card">
+    <span class="title">Declaración médica (anexo II)</span>
+    <div>La rellena el facultativo de atención primaria o especializada del servicio público de salud. Hace falta para la solicitud inicial y para cada prórroga, y también si el tratamiento fue privado.</div>
+  </section>
+  <section class="card">
+    <span class="title">Qué contiene</span>
+    <div class="campo"><b>Tipo de solicitud:</b> inicial, 1ª prórroga (4 meses desde el reconocimiento inicial), 2ª prórroga (6 meses desde el fin de la 1ª) o prórroga sucesiva (cada 8 meses, con su número), con fecha.</div>
+    <div class="campo"><b>1. Persona solicitante:</b> nombre, nº de Seguridad Social, DNI/NIE/pasaporte, teléfono y relación con el menor (progenitor, acogedor preadoptivo o permanente, adoptante, tutor, curador, cónyuge o pareja de hecho).</div>
+    <div class="campo"><b>2. Médico responsable:</b> nombre, nº de colegiado, especialidad o cargo, hospital o centro, localidad, servicio, y si es servicio público o concertado, o entidad privada.</div>
+    <div class="campo"><b>3. Persona causante:</b> nombre, fecha de nacimiento, documento, localidad, diagnóstico y fechas de ingreso hospitalario con el centro.</div>
+    <div class="campo"><b>Situación asimilada al ingreso:</b> hospitalización a domicilio, tratamientos ambulatorios o continuos, cuidados domiciliarios por terapias complejas, u otros cuidados domiciliarios complejos prescritos. Debe constar que la falta de ingreso no responde a menor intensidad de cuidados.</div>
+  </section>
+  <section class="card">
+    <span class="title">Evaluación de los cuidados</span>
+    <details><summary>A. Cuidados que requiere</summary><ul>
+      <li><b>Terapias intravenosas y subcutáneas:</b> antibioterapia, quimioterapia, fluidoterapia, transfusiones, analgesia, otros.</li>
+      <li><b>Terapias nutricionales o digestivas:</b> nutrición enteral diurna o nocturna, nutrición parenteral diurna o nocturna, sonda nasogástrica, gastrostomía, yeyunostomía, ileostomía, colostomía.</li>
+      <li><b>Terapias respiratorias:</b> traqueostomía, ventilación mecánica invasiva, ventilación no invasiva diurna o exclusivamente nocturna, aspiración de secreciones, oxigenoterapia, asistente de la tos, marcapasos diafragmático, movilización mucociliar con chalecos.</li>
+      <li><b>Cuidados quirúrgicos:</b> cura quirúrgica, cura compleja, cuidados de ostomías.</li>
+      <li><b>Terapias urológicas o nefrológicas:</b> sondaje vesical intermitente, cistostomía permanente, ureterostomía, hemodiálisis, diálisis peritoneal.</li>
+      <li><b>Monitorización:</b> neumocardiograma.</li>
+    </ul></details>
+    <details><summary>B. Sin lo anterior, otras razones</summary><ul>
+      <li>Inmunosupresión importante.</li>
+      <li>Cuidados paliativos en fase terminal.</li>
+      <li>Epilepsia de difícil control.</li>
+      <li>Otros, especificados con detalle.</li>
+    </ul></details>
+    <details><summary>C. Educación</summary><div>Si el paciente puede acudir a un centro educativo durante el día y si tiene centro asignado.</div></details>
+    <details><summary>D. Situación basal</summary><div>Si está en situación basal. Si no lo está, si su situación actual supone más cuidados o más vigilancia o monitorización.</div></details>
+    <details><summary>4 y 5. Médico público y duración</summary><div>Datos del médico del servicio público de salud y periodo estimado (desde, hasta) de la necesidad de cuidado directo, continuo y permanente. Lugar, fecha, firma y sello.</div></details>
+  </section>
+  <section class="card">
+    <span class="title">Otras reglas médicas</span>
+    <ul>
+      <li>La escolarización no impide la prestación si persisten tratamientos, controles, crisis, vigilancia, medicación o desplazamientos frecuentes que exijan tu disponibilidad.</li>
+      <li>Es incompatible con que el menor haga actividades que lo incluyan en la Seguridad Social, salvo prácticas formativas con necesidad de cuidado acreditada.</li>
+      <li>En la recaída se aporta una nueva declaración.</li>
+    </ul>
+  </section>
+</div>
+
+<!-- LEY -->
+<div class="tab" id="t-ley">
+  <section class="card">
+    <span class="title">RDL 31/2026</span>
+    <div>Real Decreto-ley 31/2026, de 20 de octubre, para la mejora de la acción protectora de la Seguridad Social y de otras normas sociales. BOE núm. 261, del 21/10/2026 (BOE-A-2026-21872). Entró en vigor el día de su publicación y el Congreso lo convalidó (BOE-A-2026-24292).</div>
+    <div class="note">Cambia la ley que regula la CUME (Ley General de la Seguridad Social) y el Estatuto de los Trabajadores. El RD 957/2026 es su desarrollo reglamentario. Los artículos de esta pestaña están contrastados con el texto consolidado del BOE (actualizado el 25/11/2026).</div>
+  </section>
+  <section class="card">
+    <span class="title">Desde cuándo vale</span>
+    <div class="row"><span>Arts. 190, 191 y 192 LGSS</span><b>23/10/2026</b></div>
+    <div class="row"><span>Art. 37.6 Estatuto Trabajadores</span><b>23/10/2026</b></div>
+    <div class="row"><span>Art. 309 LGSS (autónomos)</span><b>1/1/2027</b></div>
+    <div class="row"><span>Reglamento (RD 957/2026)</span><b>5/1/2027</b></div>
+  </section>
+  <section class="card">
+    <span class="title">Ley General de la Seguridad Social</span>
+    <details open><summary>Art. 190: situación protegida</summary><ul>
+      <li>Menores de <b>18 años</b> con cáncer u otra enfermedad grave que requiera <b>ingreso hospitalario o situación asimilada</b>, en los términos que desarrolle el reglamento.</li>
+      <li>Reducción de jornada de <b>al menos el 50 %</b> (art. 37.6, párrafo tercero, del Estatuto), de progenitores, guardadores con fines de adopción o acogedores permanentes, para el cuidado directo, continuo y permanente.</li>
+      <li>Trabajan ambos, o hay una sola persona por ser familia monoparental.</li>
+      <li><b>Acreditación:</b> informe del facultativo de atención primaria o especializada del servicio público de salud de la comunidad autónoma.</li>
+      <li><b>Edad:</b> hasta los 23 si persiste la enfermedad. Cumplidos los 18, también se puede reconocer hasta los 23 si se diagnosticó antes de la mayoría de edad. Hasta los 26 con un 65 % de discapacidad o más antes de los 23. Más allá de los 26, de forma excepcional, con un 65 % o más, o grado III de dependencia, si siguen conviviendo y los cuidados continúan.</li>
+      <li>La convivencia se da por cumplida aunque resida temporalmente en un recurso residencial o vivienda de apoyo en estancia de respiro o corta duración, si el cuidado efectivo continúa acreditado.</li>
+      <li><b>Apartado 4:</b> las enfermedades graves se fijan por reglamento (el anexo I del RD 957/2026).</li>
+      <li><b>Apartado 5:</b> ir al colegio, sea ordinario, parcial, adaptado, terapéutico o intermitente, no es por sí solo causa de denegación, suspensión ni extinción. Es compatible si el informe médico recoge tratamientos, controles, crisis, vigilancia, medicación o desplazamientos frecuentes que exigen tu disponibilidad.</li>
+    </ul></details>
+    <details><summary>Art. 191: beneficiarios</summary><ul>
+      <li><b>Apartado 1:</b> se exigen los mismos requisitos, términos y condiciones que para la prestación por nacimiento y cuidado de menor. Es decir, estar afiliado y en alta (art. 165.1) y la cotización mínima del art. 178.1.</li>
+      <li>Si ambos progenitores cumplen, se reconoce a uno o a los dos, de forma alternativa o simultánea.</li>
+      <li>Con más de un menor enfermo, puede reconocerse a ambos si cada uno cumple por separado y la reducción de cada uno es para menores distintos.</li>
+      <li>Separación, divorcio, nulidad, extinción de la pareja de hecho o violencia de género: el derecho es de quien convive con el menor, aunque el otro no trabaje.</li>
+      <li><b>Apartado 3:</b> si el enfermo se casa o forma pareja de hecho teniendo la edad ampliada del art. 190.3, tiene derecho su cónyuge o pareja si acredita las condiciones.</li>
+      <li><b>Apartado 4:</b> no se aplica a funcionarios públicos, que se rigen por el art. 49.e) del Estatuto Básico del Empleado Público.</li>
+      <li><b>Pareja de hecho (apartado 5):</b> se acredita con inscripción en un registro de la comunidad o ayuntamiento, o con documento público. Si tienen hijos en común, no se exige ni la inscripción ni el documento público.</li>
+    </ul></details>
+    <details><summary>Art. 192: prestación y extinción</summary><ul>
+      <li>Subsidio del <b>100 %</b> de la base reguladora de la incapacidad temporal por contingencias profesionales, en proporción a la reducción de jornada.</li>
+      <li>Cobro simultáneo: el <b>50 %</b> de la base de cada uno, sea cual sea su porcentaje de reducción.</li>
+      <li>Se extingue cuando cesa la necesidad del cuidado, previo informe del facultativo de atención primaria o especializada.</li>
+      <li>Más allá de los 26, se extingue si el menor deja de acreditar la discapacidad o la dependencia exigida.</li>
+      <li><b>Apartado 3:</b> gestiona y paga la mutua o la entidad gestora con la que la empresa tenga concertada la cobertura de los riesgos profesionales.</li>
+    </ul></details>
+    <details><summary>Otros artículos que la afectan</summary><ul>
+      <li><b>Art. 165.1:</b> hay que estar afiliado y en alta, o en situación asimilada, al sobrevenir la situación protegida.</li>
+      <li><b>Art. 165.5:</b> la suspensión con reserva de puesto por violencia de género o sexual cuenta como cotización efectiva para esta prestación.</li>
+      <li><b>Art. 249 bis:</b> en contratos temporales de 5 días o menos, cada día trabajado se computa como 1,4 días de cotización para esta prestación. No vale en contratos a tiempo parcial, de relevo a tiempo parcial ni fijos discontinuos.</li>
+      <li><b>Art. 237.3:</b> las cotizaciones durante la reducción por enfermedad grave del menor se computan al <b>100 %</b> de lo que habrían sido sin reducir, para jubilación, incapacidad permanente, muerte y supervivencia, nacimiento y cuidado de menor, riesgo durante el embarazo y la lactancia, e incapacidad temporal.</li>
+    </ul></details>
+    <details><summary>Art. 309: autónomos</summary><div>Mientras reciben esta prestación y deban seguir de alta, la base de cotización mensual aplicada pasa a ser definitiva y no se regulariza. Vale desde el 1/1/2027.</div></details>
+  </section>
+  <section class="card">
+    <span class="title">Estatuto de los Trabajadores, art. 37.6</span>
+    <details open><summary>Reducción por enfermedad grave del menor</summary><ul>
+      <li>Derecho a una reducción de jornada con bajada proporcional del salario de <b>al menos la mitad</b> de la jornada, durante la hospitalización o el tratamiento continuado.</li>
+      <li>Acreditado por el informe del servicio público de salud de la comunidad autónoma.</li>
+      <li>Hasta los 18 años, ampliable a 23 si persiste la enfermedad; hasta 26 con un 65 % de discapacidad; y más allá de los 26 de forma excepcional, con las mismas condiciones que la ley de Seguridad Social.</li>
+      <li>Puede reconocerse a ambos progenitores, alternativa o simultáneamente. Con más de un menor enfermo, a ambos si cuidan de menores distintos.</li>
+      <li>Por convenio colectivo se puede acumular la reducción en <b>jornadas completas</b>.</li>
+      <li>Separación, divorcio, extinción de la pareja de hecho o violencia de género: el derecho es del progenitor con quien convive el menor.</li>
+      <li>Si el enfermo se casa o forma pareja de hecho, tiene derecho su cónyuge o pareja si cumple las condiciones.</li>
+      <li>Se tiene en cuenta fomentar la corresponsabilidad entre mujeres y hombres y evitar perpetuar roles y estereotipos de género.</li>
+    </ul></details>
+    <details><summary>Las otras reducciones del artículo</summary><ul>
+      <li>Guarda legal de un menor de 12 años o de una persona con discapacidad sin actividad retribuida: reducción de entre un octavo y la mitad de la jornada.</li>
+      <li>Cuidado del cónyuge, pareja de hecho o familiar hasta el segundo grado (incluido el consanguíneo de la pareja de hecho) que por edad, accidente o enfermedad no pueda valerse por sí mismo y no tenga actividad retribuida, o que requiera cuidados paliativos: mismo derecho.</li>
+    </ul></details>
+        <details><summary>Art. 37.7: horario y preaviso</summary><ul>
+      <li>La concreción horaria de la reducción corresponde a la persona trabajadora, dentro de su jornada ordinaria.</li>
+      <li>Los convenios colectivos pueden fijar criterios para esa concreción, atendiendo a la conciliación y a las necesidades de la empresa.</li>
+      <li>Salvo fuerza mayor, hay que <b>preavisar con 15 días</b>, o los que fije el convenio, indicando cuándo empieza y cuándo acaba la reducción.</li>
+      <li>Si hay desacuerdo con la empresa sobre el horario o los periodos, lo resuelve la jurisdicción social por el procedimiento del art. 139 de la Ley 36/2011.</li>
+    </ul></details>
+    <details><summary>Art. 55.5: despido nulo</summary><div>Es nulo el despido de quien ha solicitado la reducción de jornada del art. 37.6 o la está disfrutando, salvo que se declare procedente por motivos no relacionados con el ejercicio del derecho.</div></details>
+  </section>
+  <section class="card">
+    <span class="title">Ley 4/2026</span>
+    <div>Ley 4/2026, de 1 de octubre, de discapacidad y dependencia (BOE del 3/10/2026, en vigor desde el 23/10/2026). También tocó esta prestación.</div>
+    <ul style="margin-top:8px">
+      <li>Añadió el apartado 5 del art. 190 de la Ley General: la asistencia al colegio no es por sí sola causa de denegación, suspensión ni extinción.</li>
+      <li><b>Transitoria:</b> quien perdió la prestación por cumplir el límite de edad puede pedir la revisión de su situación si se mantienen la discapacidad grave o gran dependencia y la convivencia con el cuidador.</li>
+      <li><b>Simplificación:</b> el Gobierno impulsará menos documentación y trámites más ágiles, con una tramitación rápida y especializada del INSS.</li>
+      <li><b>Autónomos:</b> el Gobierno revisará en 6 meses que la regularización anual de las bases no reduzca su protección cuando bajen sus ingresos por cuidar.</li>
+      <li>Obligó al Gobierno a adaptar en 6 meses el RD 1148/2011. Es lo que hace el RD 957/2026.</li>
+      <li>También modificó el art. 49.e) del Estatuto del Empleado Público para los funcionarios.</li>
+    </ul>
+    <div class="note">La Ley 4/2026 también reescribió el art. 37.6 del Estatuto, con un esquema distinto (gran discapacidad o gran dependencia y reducción compartida hasta el 100 % entre ambos progenitores). El RDL 31/2026 lo reescribió después, y el texto consolidado del BOE recoge la versión del RDL. La app sigue esa versión.</div>
+  </section>
+  <section class="card">
+    <span class="title">Otros cambios del mismo decreto-ley</span>
+    <div>No tienen que ver con la CUME, pero van en la misma norma:</div>
+    <ul style="margin-top:8px">
+      <li>Nuevas situaciones especiales de incapacidad temporal: trastorno menopáusico secundario y lesiones por violencia de género.</li>
+      <li>Pensión de viudedad de parejas de hecho con hijos en común: bastan 2 años de convivencia.</li>
+      <li>Orfandad por violencia contra la mujer: mínimo del doble del salario mínimo.</li>
+      <li>Pensiones por terrorismo: mínimo del doble del salario mínimo.</li>
+      <li>Fondo de Garantía del Pago de Alimentos: anticipo máximo de 300 euros al mes.</li>
+      <li>Indemnizaciones a víctimas del terrorismo sin sentencia firme.</li>
+      <li>Asimilación a contingencia profesional en catástrofes.</li>
+    </ul>
+  </section>
+</div>
+
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const VERSION='2.2';$('#ver').textContent=VERSION;
+/* pestañas */
+function tab(t){if(!$('#t-'+t))t='inicio';
+  $$('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+t));
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  const b=$('#nav button.on');if(b)b.scrollIntoView({inline:'center',block:'nearest'});
+  try{history.replaceState(null,'','#'+t)}catch(e){}scrollTo(0,0)}
+$$('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+tab(location.hash.slice(1)||'inicio');
+/* cuenta atrás */
+const f=d=>d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});
+function addM(d,m){const r=new Date(d.getFullYear(),d.getMonth()+m,d.getDate());if(r.getDate()!==d.getDate())r.setDate(0);return r}
+const hoy=new Date();hoy.setHours(0,0,0,0);
+const dv=Math.round((new Date(2027,0,5)-hoy)/864e5);
+$('#dias').textContent=dv>0?'Faltan '+dv+' d':'En vigor';
+/* checklist */
+function ck(){const n=$$('.ck:checked').length;$('#ckn').textContent=n+' de 8';$('#ckn').className='pts'+(n<8?'':'')}
+$$('.ck').forEach(c=>c.addEventListener('change',ck));
+/* cotización */
+const num=v=>parseFloat(String(v).replace(',','.'));
+function cot(){const e=num($('#c-e').value),a=num($('#c-a').value)||0,b=num($('#c-b').value)||0,r=$('#c-r');
+  if(isNaN(e)){r.innerHTML='';return}
+  let ok,txt;
+  if(e<21){ok=true;txt='Con menos de 21 años no se exige cotización mínima.'}
+  else if(e<26){ok=a>=90||b>=180;txt='Se exigen 90 días en los últimos 7 años o 180 en toda la vida laboral.'}
+  else{ok=a>=180||b>=360;txt='Se exigen 180 días en los últimos 7 años o 360 en toda la vida laboral.'}
+  r.innerHTML='<div class="'+(ok?'ok':'ko')+'">'+(ok?'CUMPLES LA COTIZACIÓN':'NO LLEGAS A LA COTIZACIÓN')+'</div><div class="note">'+txt+'</div>'}
+['c-e','c-a','c-b'].forEach(i=>$('#'+i).addEventListener('input',cot));
+/* importe */
+function imp(){const b=num($('#i-b').value),p=num($('#i-p').value),s=$('#i-s').checked,r=$('#i-r');
+  if(!(b>0)||!(p>0)){r.innerHTML='';return}
+  if(p<50){r.innerHTML='<div class="ko">La reducción debe ser de al menos el 50 %.</div>';return}
+  if(p>100){r.innerHTML='<div class="ko">El porcentaje no puede pasar del 100 %.</div>';return}
+  const h=num($('#i-h').value)||0,m=(b/30+h/365)*30*(s?0.5:p/100),fmt=x=>x.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+  r.innerHTML='<div class="head"><span class="title">Al mes, aprox.</span><span class="pts">'+fmt(m)+' €</span></div><div class="note">Al día: '+fmt(m/30)+' €. '+(s?'Cobro simultáneo: 50 % de la base.':'Base × '+p+' % de reducción.')+'</div>'}
+['i-b','i-h','i-p'].forEach(i=>$('#'+i).addEventListener('input',imp));$('#i-s').addEventListener('change',imp);
+/* prórrogas */
+function calc(){const v=$('#ini').value,r=$('#res');if(!v){r.innerHTML='';return}
+  const [y,m,d]=v.split('-').map(Number);let s=new Date(y,m-1,d),h='';
+  [4,6,8,8,8,8].forEach((n,i)=>{const e=addM(s,n);
+    h+='<div class="row"><span>'+(i?i+'ª prórroga':'Inicial')+' · '+n+' meses</span><b>hasta '+f(e)+'</b></div>';s=e});
+  h+='<div class="row"><span>Informe Inspección (24 meses)</span><b>'+f(addM(new Date(y,m-1,d),24))+'</b></div>';
+  r.innerHTML=h}
+$('#ini').addEventListener('input',calc);
+/* edad */
+const ED={1:'Hasta que cumpla 23 años.',2:'Hasta que cumpla 26 años.',3:'Puede seguir después de los 26, con convivencia y cuidados acreditados.'};
+$('#e-s').addEventListener('change',e=>{const v=e.target.value;$('#e-r').innerHTML=ED[v]?'<div class="ok">'+ED[v]+'</div>':''});
+/* enfermedades */
+const O=x=>'Otra '+x+' grave que, por indicación expresa facultativa, precise cuidados permanentes en ingreso hospitalario u hospitalización a domicilio';
+const EN=[
+['Oncología',['Leucemia linfoblástica aguda','Leucemia aguda no linfoblástica','Linfoma no Hodgkin','Enfermedad de Hodgkin','Tumores del Sistema Nervioso Central','Retinoblastomas','Tumores renales','Tumores hepáticos','Tumores óseos','Sarcomas de tejidos blandos','Tumores de células germinales',O('enfermedad oncológica')]],
+['Hematología',['Aplasia medular grave (constitucional o adquirida)','Neutropenias constitucionales graves','Hemoglobinopatías constitucionales graves',O('enfermedad hematológica')]],
+['Errores innatos del metabolismo',['Desórdenes de aminoácidos (fenilcetonuria, tirosinemia, enfermedad de la orina con olor a jarabe de arce, homocistinuria y otros desórdenes graves)','Desórdenes del ciclo de la urea (OTC)','Desórdenes de los ácidos orgánicos','Desórdenes de carbohidratos (glucogenosis, galactosemia, intolerancia hereditaria a la fructosa y otros desórdenes graves)','Alteraciones de la glicosilación proteica','Enfermedades lisosomiales (mucopolisacaridosis, oligosacaridosis, esfingolipidosis y otras enfermedades graves)','Enfermedades de los peroxisomas (síndrome de Zellweger, condrodisplasia punctata, adenoleucodistrofia ligada a X, enfermedad de Refsum y otros desórdenes graves)','Enfermedades mitocondriales: por defecto de oxidación de los ácidos grasos y de transporte de carnitina, por alteración del ADN mitocondrial, por mutación del ADN nuclear',O('error innato del metabolismo')]],
+['Alergia e inmunología',['Alergias alimentarias graves sometidas a inducción de tolerancia oral','Asma bronquial grave','Inmunodeficiencias primarias por defecto de producción de anticuerpos','Inmunodeficiencias primarias por defecto de linfocitos T','Inmunodeficiencias por defecto de fagocitos','Otras inmunodeficiencias: síndrome de Wiskott-Aldrich, defectos de reparación del ADN (ataxia-telangiectasia), síndrome de Di George, síndrome de HiperIgE, síndrome de IPEX','Síndromes de disregulación inmune y linfoproliferación',O('enfermedad alérgica e inmunológica')]],
+['Psiquiatría',['Trastornos de la conducta alimentaria','Trastorno de conducta grave','Trastorno depresivo mayor','Trastorno psicótico','Trastorno esquizoafectivo','Trastorno del espectro autista, nivel 3 de apoyo',O('enfermedad psiquiátrica')]],
+['Neurología',['Malformaciones congénitas del Sistema Nervioso Central','Traumatismo craneoencefálico severo','Lesión medular severa','Epilepsias: síndrome de West, síndrome de Dravet, síndrome de Lennox-Gastaut, epilepsia secundaria a malformación o lesión cerebral, síndrome de Rasmussen, encefalopatías epilépticas, epilepsia secundaria a enfermedades metabólicas, otras epilepsias bien definidas','Enfermedades autoinmunes: esclerosis múltiple, encefalomielitis aguda diseminada, Guillain-Barré, polineuropatía crónica desmielinizante, encefalitis límbica','Enfermedades neuromusculares: atrofia muscular espinal infantil, enfermedad de Duchenne','Infecciones y parasitosis del Sistema Nervioso Central (meningitis, encefalitis, parásitos y otras infecciones)','Accidente cerebrovascular','Parálisis cerebral infantil','Narcolepsia-cataplejia',O('enfermedad neurológica o neuromuscular')]],
+['Cardiología',['Cardiopatías congénitas con disfunción ventricular','Cardiopatías congénitas con hipertensión pulmonar','Otras cardiopatías congénitas graves','Miocardiopatías con disfunción ventricular o arritmias graves','Cardiopatías con disfunción cardiaca y clase funcional III-IV','Trasplante cardiaco',O('enfermedad cardiológica')]],
+['Aparato respiratorio',['Fibrosis quística','Neumopatías intersticiales','Displasia broncopulmonar','Hipertensión pulmonar','Bronquiectasias','Enfermedades respiratorias de origen inmunológico: proteinosis alveolar, hemosiderosis pulmonar, sarcoidosis, colagenopatías','Trasplante de pulmón',O('enfermedad del aparato respiratorio')]],
+['Aparato digestivo',['Resección intestinal amplia','Síndrome de dismotilidad intestinal grave (pseudo-obstrucción intestinal)','Diarreas congénitas graves','Trasplante intestinal','Hepatopatía grave','Trasplante hepático',O('enfermedad del aparato digestivo')]],
+['Nefrología',['Enfermedad renal crónica terminal en tratamiento sustitutivo','Trasplante renal','Enfermedad renal crónica en el primer año de vida','Síndrome nefrótico del primer año de vida','Síndrome nefrótico corticorresistente y corticodependiente','Tubulopatías de evolución grave','Síndrome de Bartter','Cistinosis','Acidosis tubular renal','Enfermedad de Dent','Síndrome de Lowe','Hipomagnesemia con hipercalciuria y nefrocalcinosis','Malformaciones nefrourológicas complejas','Síndromes polimalformativos con afectación renal','Vejiga neurógena','Defectos congénitos del tubo neural',O('enfermedad nefrológica')]],
+['Reumatología',['Artritis idiopática juvenil (AIJ)','Lupus eritematoso sistémico','Dermatomiositis juvenil','Enfermedad mixta del tejido conectivo','Esclerodermia sistémica','Enfermedades autoinflamatorias (fiebre mediterránea familiar, amiloidosis y otras enfermedades autoinflamatorias graves)','Síndrome de Behçet',O('enfermedad reumatológica')]],
+['Cirugía',['Cirugía de cabeza y cuello: hidrocefalia/válvulas de derivación, mielomeningocele, craneoestenosis, labio y paladar hendido, reconstrucción de deformidades craneofaciales complejas, etc.','Cirugía del tórax: deformidades torácicas, hernia diafragmática congénita, malformaciones pulmonares, etc.','Cirugía del aparato digestivo: atresia esofágica, cirugía antirreflujo, defectos de pared abdominal, malformaciones intestinales (atresia, vólvulo, duplicaciones), obstrucción intestinal, enterocolitis necrotizante, cirugía de la enfermedad inflamatoria intestinal, fallo intestinal, Hirschsprung, malformaciones anorrectales, atresia de vías biliares, hipertensión portal, etc.','Cirugía nefro-urológica: malformaciones renales y de vías urinarias','Cirugía del politraumatizado','Cirugía de las quemaduras graves','Cirugía de los gemelos siameses','Cirugía ortopédica: displasias esqueléticas, escoliosis, displasia del desarrollo de la cadera, parálisis cerebral, enfermedades neuromusculares y espina bífida, infecciones esqueléticas y otras cirugías ortopédicas complejas','Cirugía de otros trasplantes: válvulas cardíacas, trasplantes óseos, trasplantes múltiples de diferentes aparatos','Otro procedimiento quirúrgico por patologías graves que, por indicación expresa facultativa, precise cuidados permanentes en ingreso hospitalario u hospitalización a domicilio']],
+['Cuidados paliativos',['Cualquier enfermedad grave que dé lugar a la necesidad de cuidados paliativos del paciente que, por indicación expresa facultativa, precise cuidados permanentes en ingreso hospitalario u hospitalización a domicilio']],
+['Neonatología',['Grandes prematuros, nacidos antes de las 32 semanas de gestación o con un peso inferior a 1.500 gramos, y prematuros que requieran ingresos prolongados por complicaciones secundarias a la prematuridad',O('enfermedad neonatológica')]],
+['Enfermedades infecciosas',['Infección por VIH','Tuberculosis','Neumonías complicadas','Osteomielitis y artritis sépticas','Endocarditis','Pielonefritis complicadas','Sepsis',O('enfermedad infecciosa')]],
+['Endocrinología',['Diabetes mellitus tipo I',O('enfermedad endocrinológica')]],
+['Trastornos de base genética',['Síndrome de Smith-Magenis','Epidermólisis bullosa','Síndrome de neurodesarrollo Poirier-Bienvenu',O('trastorno de base genética')]]];
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let n=0;const ALL=EN.map(([c,l])=>[c,l.map(t=>({n:++n,t,nuevo:/espectro autista|Poirier/.test(t)}))]);
+function lista(){const q=norm($('#q').value.trim());let h='',c=0;
+  ALL.forEach(([cat,l])=>{const m=l.filter(x=>!q||norm(x.t+' '+cat+(/autista/.test(x.t)?' autismo TEA':'')).includes(q));if(!m.length)return;c+=m.length;
+    h+='<div class="cat">'+cat+'</div>'+m.map(x=>'<div class="en"><i>'+x.n+'</i><span>'+x.t+(x.nuevo?'<span class="nuevo">NUEVO</span>':'')+'</span></div>').join('')});
+  $('#lista').innerHTML=h||'<div class="note">Sin resultados.</div>';
+  $('#qn').textContent=q?c+' resultado'+(c==1?'':'s'):n+' entradas en la lista'}
+$('#q').addEventListener('input',lista);lista();
+/* actualización */
+async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
+  if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
+$('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
+  await Promise.all((await caches.keys()).map(k=>caches.delete(k)))}catch(e){}location.reload()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+['focus','pageshow'].forEach(e=>addEventListener(e,chk));setInterval(chk,300000);chk();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+</script>
+</body>
+</html>
