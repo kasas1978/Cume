@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="CUME: prestación por cuidado de menores afectados por cáncer u otra enfermedad grave. Guía no oficial del RD 957/2026: requisitos, cobro y novedades.">
 <title>CUME</title>
 <meta name="theme-color" content="#7e22ce">
 <meta name="mobile-web-app-capable" content="yes">
@@ -76,8 +77,8 @@
 #ins .v{color:var(--muted);font-size:.85rem;margin-bottom:12px}
 #ins ol{margin:0 0 14px;padding-left:20px;line-height:1.5}
 #ins b{color:var(--orange)}
-#ins button{width:100%;min-height:48px;border-radius:10px;font-size:1.05rem;font-weight:800;font-family:inherit;cursor:pointer;background:var(--orange);color:#fff;border:0;margin-top:8px}
-#ins button.g{background:var(--input);border:1px solid #4b5563}
+#ins button{width:100%;min-height:48px;border-radius:10px;font-size:1.05rem;font-weight:800;font-family:inherit;cursor:pointer;background:var(--orange);color:#1b1330;border:0;margin-top:8px}
+#ins button.g{background:var(--input);color:#fff;border:1px solid #4b5563}
 </style>
 </head>
 <body>
@@ -595,7 +596,7 @@
 </main>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const VERSION='2.4';$('#ver').textContent=VERSION;
+const VERSION='2.5';$('#ver').textContent=VERSION;
 /* pestañas */
 function tab(t){if(!$('#t-'+t))t='inicio';
   $$('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+t));
