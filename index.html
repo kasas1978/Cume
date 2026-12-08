@@ -26,7 +26,7 @@
   nav::-webkit-scrollbar{display:none}
   nav button{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:22px;background:var(--input);
     color:var(--text);border:1px solid #4b5563;font:800 .95rem inherit;font-family:inherit;cursor:pointer}
-  nav button.on{background:var(--orange);border-color:var(--orange)}
+  nav button.on{background:var(--orange);border-color:var(--orange);color:#1b1330}
   main{max-width:520px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
   .tab{display:none}.tab.on{display:block}
   .card{background:var(--card);border-left:5px solid var(--orange);border-radius:14px;
@@ -35,8 +35,8 @@
     letter-spacing:.04em;font-size:.95rem;margin:0 0 10px}
   .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
   .head .title{margin:0}
-  .pts{background:var(--orange);color:#fff;font-weight:900;border-radius:8px;padding:5px 12px;white-space:nowrap}
-  .pts.red{background:var(--red)}
+  .pts{background:var(--orange);color:#1b1330;font-weight:900;border-radius:8px;padding:5px 12px;white-space:nowrap}
+  .pts.red{background:var(--red);color:#fff}
   input[type=text],input[type=date],input[type=number],select{width:100%;background:var(--input);color:var(--text);border:0;border-radius:10px;
     font-size:1.1rem;padding:12px 14px;font-family:inherit;outline:none;min-height:48px;margin-bottom:12px}
   input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{box-shadow:0 0 0 2px var(--orange)}
@@ -595,7 +595,7 @@
 </main>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const VERSION='2.3';$('#ver').textContent=VERSION;
+const VERSION='2.4';$('#ver').textContent=VERSION;
 /* pestañas */
 function tab(t){if(!$('#t-'+t))t='inicio';
   $$('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+t));
