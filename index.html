@@ -596,7 +596,7 @@
 </main>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const VERSION='2.5';$('#ver').textContent=VERSION;
+const VERSION='2.6';$('#ver').textContent=VERSION;
 /* pestañas */
 function tab(t){if(!$('#t-'+t))t='inicio';
   $$('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+t));
@@ -664,12 +664,13 @@ const EN=[
 ['Endocrinología',['Diabetes mellitus tipo I',O('enfermedad endocrinológica')]],
 ['Trastornos de base genética',['Síndrome de Smith-Magenis','Epidermólisis bullosa','Síndrome de neurodesarrollo Poirier-Bienvenu',O('trastorno de base genética')]]];
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const tkn=s=>norm(s).split(/\s+/).filter(Boolean),todas=(t,k)=>k.every(w=>t.includes(w));
 let n=0;const ALL=EN.map(([c,l])=>[c,l.map(t=>({n:++n,t,nuevo:/espectro autista|Poirier/.test(t)}))]);
-function lista(){const q=norm($('#q').value.trim());let h='',c=0;
-  ALL.forEach(([cat,l])=>{const m=l.filter(x=>!q||norm(x.t+' '+cat+(/autista/.test(x.t)?' autismo TEA':'')).includes(q));if(!m.length)return;c+=m.length;
+function lista(){const q=tkn($('#q').value);let h='',c=0;
+  ALL.forEach(([cat,l])=>{const m=l.filter(x=>!q.length||todas(norm(x.t+' '+cat+(/autista/.test(x.t)?' autismo TEA':'')),q));if(!m.length)return;c+=m.length;
     h+='<div class="cat">'+cat+'</div>'+m.map(x=>'<div class="en"><i>'+x.n+'</i><span>'+x.t+(x.nuevo?'<span class="nuevo">NUEVO</span>':'')+'</span></div>').join('')});
   $('#lista').innerHTML=h||'<div class="note">Sin resultados.</div>';
-  $('#qn').textContent=q?c+' resultado'+(c==1?'':'s'):n+' entradas en la lista'}
+  $('#qn').textContent=q.length?c+' resultado'+(c==1?'':'s'):n+' entradas en la lista'}
 $('#q').addEventListener('input',lista);lista();
 /* actualización */
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
